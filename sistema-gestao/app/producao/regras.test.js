@@ -398,3 +398,31 @@ test("tarefa extra: pessoa fica no setor dela (sem divisão) e ganha só a taref
   const c = custoMaoObraMes(r, () => 0, SETORES_TESTE);
   assert.equal(c.concretagem.premios, 63);
 });
+
+test("dia do histórico só com m³ (sem equipe lançada) não entra no custo por m³", () => {
+  const dias = [
+    {
+      m3_concretado: 10,
+      premio_por_pessoa: 14,
+      meta_m3: 7,
+      producao_presencas: [{ colaborador_id: 1, setor: "CONCRETAGEM", situacao: "P" }],
+      producao_concretagem_pecas: [],
+      producao_armacao: [],
+    },
+    // só armador lançado + m³ do histórico
+    {
+      m3_concretado: 8,
+      producao_presencas: [{ colaborador_id: 2, setor: "ARMACAO", situacao: "P" }],
+      producao_concretagem_pecas: [],
+      producao_armacao: [],
+    },
+    // só o m³
+    { m3_concretado: 5, producao_presencas: [], producao_concretagem_pecas: [], producao_armacao: [] },
+  ];
+  const r = resumoMes(dias, [], SETORES_TESTE);
+  assert.equal(r.totais.m3, 23);
+  assert.equal(r.totais.m3ComEquipe, 10);
+  const c = custoMaoObraMes(r, (id) => (id === 1 ? 1000 : 2000), SETORES_TESTE);
+  assert.equal(c.concretagem.m3, 10);
+  assert.equal(c.concretagem.porM3, (1000 + 14) / 10);
+});

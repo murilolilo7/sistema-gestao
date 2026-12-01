@@ -780,7 +780,7 @@ function CustoMaoObra({ mesFinal, pessoas, pecas, funcoes, setores, parametros, 
   };
   const linhas = meses.map((m) => ({ ...m, custo: custoMaoObraMes(m.resumo, custoPessoa, setores) }));
   const soma = (f) => linhas.reduce((s, l) => s + f(l), 0);
-  const m3 = soma((l) => l.resumo.totais.m3);
+  const m3 = soma((l) => l.custo.concretagem.m3);
   const custoConc = soma((l) => l.custo.concretagem.total);
   const custoArm = soma((l) => l.custo.armacao.total);
   const premioArm = soma((l) => l.resumo.totais.premioArmacao);
@@ -829,7 +829,7 @@ function CustoMaoObra({ mesFinal, pessoas, pecas, funcoes, setores, parametros, 
                   <tr key={l.ym} className="border-b border-slate-100">
                     <td className="py-1.5 pr-2 capitalize">{MES_CURTO(l.ym)}</td>
                     <td className="py-1.5 px-2 text-center">{l.resumo.totais.diasComProducao}</td>
-                    <td className="py-1.5 px-2 text-right">{num(l.resumo.totais.m3, 1)}</td>
+                    <td className="py-1.5 px-2 text-right">{num(l.custo.concretagem.m3, 1)}</td>
                     <td className="py-1.5 px-2 text-center">{l.custo.concretagem.pessoas}</td>
                     <td className="py-1.5 px-2 text-right">{brl(l.custo.concretagem.salarios)}</td>
                     <td className="py-1.5 px-2 text-right text-slate-500">

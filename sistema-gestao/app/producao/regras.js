@@ -254,6 +254,7 @@ export function resumoMes(dias, premiosMensais = [], setores = SETORES, bonus = 
     (r.porSetor[setor] ||= { dias: 0, meios: 0, semPremio: 0, faltas: 0, premio: 0, pecas: 0, tarefas: {} });
   const tot = {
     diasComProducao: 0,
+    m3ComEquipe: 0, // m³ dos dias com a equipe da concretagem lançada (base do custo por m³)
     m3: 0,
     premioConcretagem: 0,
     premioArmacao: 0,
@@ -276,6 +277,8 @@ export function resumoMes(dias, premiosMensais = [], setores = SETORES, bonus = 
     const m3 = Number(d.m3_concretado) || 0;
     if (m3 > 0 || arm.length > 0) tot.diasComProducao += 1;
     tot.m3 += m3;
+    // dia do histórico só com o m³ (sem quem concretou) não entra no custo por m³
+    if (pres.some((x) => regra(x.setor) !== "POR_PECA")) tot.m3ComEquipe += m3;
 
     for (const x of pres) {
       const r = pegar(x.colaborador_id);
@@ -445,6 +448,7 @@ export function custoMaoObraMes(resumo, custoMensalPorPessoa, setores = SETORES)
   const premiosConc = t.premioConcretagem + (t.premioFixo || 0) + (t.premioTarefas || 0) + premioMensalConc;
   const custoConc = setor.CONCRETAGEM.custo + premiosConc;
   const custoArm = setor.ARMACAO.custo + t.premioArmacao + (t.premioMensal - premioMensalConc);
+  const m3Custo = Math.round((t.m3ComEquipe ?? t.m3) * 1000) / 1000;
   return {
     concretagem: {
       pessoas: setor.CONCRETAGEM.pessoas,
@@ -453,7 +457,8 @@ export function custoMaoObraMes(resumo, custoMensalPorPessoa, setores = SETORES)
       pessoasOutros: outros.pessoas.size,
       premios: arred(premiosConc),
       total: arred(custoConc),
-      porM3: t.m3 > 0 ? arred(custoConc / t.m3) : null,
+      m3: m3Custo,
+      porM3: m3Custo > 0 ? arred(custoConc / m3Custo) : null,
     },
     armacao: {
       pessoas: setor.ARMACAO.pessoas,
